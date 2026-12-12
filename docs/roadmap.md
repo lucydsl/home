@@ -9,11 +9,11 @@ What's in flight and what's known to be wrong, across repos. Last updated 2026-1
 
 - **Views.** `view { }`, `view(name) { }`, the `ssr` target and `--hydrate`, and assigns in runs: released in liblucy 0.10.0 (liblucy#97), with `@lucy/lezer-lucy` 0.5.0, `@lucy/codemirror-lang` 0.5.0, `@lucy/prism` 1.9.0, lucy-vscode 0.5.0, tree-sitter-lucy (tree-sitter-lucy#1) and `@lucy/vite` 0.3.0 (targets, `hydrate` and `components`, taking liblucy `^0.10.0`). `@lucy/astro` 0.1.0, a new repo (astro#1), published by hand the first time, with trusted publishing set up for later releases. The website has a Views page, views on the home page, Astro on the install page, and demos (website#22). Known limits: no mixed attributes (`class="a {b}"`), no lists inside parts, no showing a single spawned machine, no re-sync when an assign replaces a whole list, markup the HTML parser restructures (a `<p>` in a `<p>`, tables without `<tbody>`) breaks the walk, `stop()` leaves DOM listeners in place, and the server renders a machine as it starts (nothing waits for an invoke).
 
+- **Fixes from porting Lyceum.** Released in liblucy 0.11.0: a nested machine's transitions can target states outside it, leaving every state on the way out (liblucy#98, home#15); an unknown target is an error at its line (liblucy#99); warnings are at their place in the source and returned from `compile()`, with `print: false` (liblucy#100); an import that shares a name with the output's own is renamed in the output, not shadowed (liblucy#101, home#16). With `@lucy/vite` 0.4.0, which reports warnings at their file and line and every error in the build error, and `@lucy/astro` 0.1.1, the first release through its own workflow. Website: website#23.
 ## Known bugs in liblucy
 
 - A top-level `action` or `guard` followed by a `machine { }` block fails to parse ("Unknown top-level identifier" at the machine's first state). Declare them inside the machine instead.
-- `lucyc` prints warnings to stdout, where they mix with the compiled output.
-- Identifiers from `use` can collide with names the output uses (there's a warning, not a fix).
+- `lucyc` prints warnings to stdout, where they mix with the compiled output. They do say where they are now (`file:line:column:`), and `compile()` returns them rather than only printing them.
 - Kept on purpose for now, marked `// Known bug:` in the source: multi-line comments, tabs and CRLF handling.
 
 ## Behind the compiler
