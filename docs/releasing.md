@@ -10,7 +10,7 @@ The compiler comes first; everything else follows it.
 
 The website describes the released compiler, so don't merge docs for a feature before the release that has it.
 
-A new npm package can't be published by its workflow the first time: trusted publishing is set on the package's page at npmjs.com, which only exists once the package does. Publish the first version by hand (`npm publish --access public`, logged in to npm as a maintainer of the `@lucy` scope), then add the trusted publisher (the repository and `release.yml`), and tag that version so the tags stay in step; its workflow run will fail at publishing, as the version is already there. Releases after that go through the workflow.
+A new npm package can't be published by its workflow the first time: trusted publishing is set on the package's page at npmjs.com, which only exists once the package does. Publish the first version by hand (`npm publish --access public`, logged in to npm as a maintainer of the `@lucy` scope), then add the trusted publisher (the repository and `release.yml`), which the CLI can do: `npm trust github @lucy/<name> --repository lucydsl/<repo> --file release.yml --allow-publish` (npm 11.10 or later; `npx npm@11` works where the installed npm is older; it asks for a one-time password), and tag that version so the tags stay in step; its workflow run will fail at publishing, as the version is already there. Releases after that go through the workflow.
 
 Every release workflow refuses to publish if the tag doesn't match `package.json`'s version. Publishing uses trusted publishing, on npm and on the VS Code Marketplace, so no tokens are involved (see [decisions.md](decisions.md)).
 
