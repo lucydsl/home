@@ -2,6 +2,17 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: Lucy names values; it never computes them
+
+The website port (home#24) needed about 300 one-line host functions, most of them constants, negations, or one field of the event. Expressions would remove them, but a language with operators keeps growing until it is a general-purpose one, which Lucy is not meant to be. The line is drawn at computing: Lucy can name any value, and the host computes.
+
+- **Literals are values:** strings, numbers, `true`, `false` and `null`, wherever a value goes: an assign, a spawn or invoke block, a view binding. This revises "no literals" in the spawn input entry and "values are keys" in the views entry.
+- **Paths are references:** `event.data.done`, `context.user.name`, as deep as needed. Still a reference, never a call.
+- **Inputs can have a default,** a literal only: `input label(string) = 'Untitled'`.
+- **`!` is the one operator,** on a key or path in guards and bindings: `guard(!done)`, `hidden={!running}`. Negation is a view of a boolean, not a computation, and it was the commonest host function.
+- **No other operators, ever:** no arithmetic, comparisons, `&&`/`||`, template strings, or calls with arguments. Those stay in the host, named.
+- **Other needs are met by structure, not expressions:** counting through an array is a list made from an array (home#25), and a class built from keys is a mixed attribute (home#29), keys in text with no logic.
+
 ## 2026-11: Views, compiled to the exact DOM changes
 
 A machine can hold a view. The compiler knows every place a key is assigned and every state, so it emits the DOM change for each, with nothing compared at run time. Prototyped in local repos, then built in liblucy#97.
