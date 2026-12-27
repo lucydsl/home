@@ -2,6 +2,20 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: A list is emptied, trimmed and made from an array by operations, like append
+
+The website port (home#19, home#25) kept a "generation" machine for every list it had to replace (a machine, a handshake, a key and two actions each), lost its log's cap, and filled each list from an array with a loop of a state, an index and three host functions. Assigning a list was no answer: the view didn't follow, and the old machines kept running. Lists stay operations in the language, so the compiler knows each change to a list and makes exactly that change to the view, and the machine still owns everything in its lists.
+
+- **`clear(key)`** stops every machine in the list, takes their views out, and leaves the list empty.
+- **`trim(key, 100)`** keeps the last 100, the newest, and stops and takes out the rest. The count is a positive whole number, a literal: a value named, not computed, so it fits "Lucy names values". It is for logs with a cap; dropping the oldest one at a time (`shift`) was turned down, as it needs a host function to know when.
+- **`each(source, spawn(machine) { ... })`** makes one machine per element of an array, and goes where a spawn goes in `append`: `append(problems, each(context.diagnostics, spawn(problem) { text = item.message }))`. `append` still takes only what spawns, so nothing gets into a list that the machine didn't make. The source is a value that isn't a literal: a path (`context.items`, `event.data`) or a function from `use` or a `:symbol`.
+- **`item` is the element**, in the block of the spawn in an `each`, and only there: `item`, or a path from it, `item.message`, as `event.data` is a path from the event. A reserved name, like `self`, `parent` and `event`, rather than a name the source binds (`each(d in diagnostics, ...)`), which would be new syntax for one place. Functions in the block are still called with the context and the event, not the element: an array whose machines need more than its fields is shaped in the host first.
+- **No index.** What a machine needs from its place in the array, the host puts in the element.
+- **Replacing is `clear` then `append`:** `compiled => clear(problems) => append(problems, each(...))`. No replace form and no assign of a list: one way to empty a list, and the old machines stopped, always. An `each` that runs again adds again.
+- **Misuse is an error:** `assign` of a value to a key that `append` fills (it would leave the machines running and the view as it was: use `clear`), and `clear` or `trim` of a key nothing appends to.
+- **The view follows each, on every target:** the DOM takes out or adds exactly the machines' nodes; `render()` on the server renders the list as it is, so a list made from an array as the machine starts is in the HTML; with hydration the list is made again in the server's place, as before.
+- **Not decided, on purpose:** keyed updates (an array that changes keeping the machines whose element is the same, instead of new ones), a list of values in a view with no machine per element (`{#each}`), mixed kinds of machine in one `each` (a machine whose states are the kinds does it today), and sending to every machine of a list. Each waits for a real need.
+
 ## 2026-12: Lucy names values; it never computes them
 
 The website port (home#24) needed about 300 one-line host functions, most of them constants, negations, or one field of the event. Expressions would remove them, but a language with operators keeps growing until it is a general-purpose one, which Lucy is not meant to be. The line is drawn at computing: Lucy can name any value, and the host computes.
