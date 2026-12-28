@@ -2,6 +2,18 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: A transition to one of a state's own children is internal
+
+The website port (home#21) had `go => live.b` handled by `live`, and the compiler left `live` and entered it again on the way, so `live`'s `@entry` ran each time, its timers restarted and its invoke began again. The playground moved its start-up out of `@entry` to get around it. Released in liblucy 0.13.0 (liblucy#107).
+
+- **Internal for proper descendants.** When the target is inside the state that handles the transition, that state isn't left: its `@exit` and `@entry` don't run, and its timers and invoke carry on. Only the state active inside it is left, then the target is entered. This is SCXML's `type="internal"`, and XState v5's default (`reenter: false`), the conventional statechart answer.
+- **Through an ancestor too.** A target written through an ancestor (`live.b` from `live.a`) stays in the nearest state that holds both the source and the target.
+- **Self and ancestor targets still re-enter.** A transition to the state itself, or to one of its ancestors, leaves it and enters it again, as in SCXML.
+- **Dotted targets of any depth,** `live.b.two`. The parser had read only one dot, though the rest of the compiler took any.
+- **Not decided, on purpose:** a way to force re-entry on the way to a child ("leave and enter `live`, then go to `live.b`"). There is none now. A `reenter`-like form could come later, when something needs it.
+
+Also from the port (home#32): **`send` takes the key that holds the machine,** `send(link, ...)`, and `send(context.link, ...)` is an error that says so, rather than a second accepted spelling, so there is one way to write it. A machine named by any other path (`event.data`, `context.a.b`) can't be sent to.
+
 ## 2026-12: A list is emptied, trimmed and made from an array by operations, like append
 
 The website port (home#19, home#25) kept a "generation" machine for every list it had to replace (a machine, a handshake, a key and two actions each), lost its log's cap, and filled each list from an array with a loop of a state, an index and three host functions. Assigning a list was no answer: the view didn't follow, and the old machines kept running. Lists stay operations in the language, so the compiler knows each change to a list and makes exactly that change to the view, and the machine still owns everything in its lists.
