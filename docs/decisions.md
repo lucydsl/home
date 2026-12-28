@@ -2,6 +2,35 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: Mixed attributes, stop(key), and declarations that fit how machines are made
+
+Three gaps the website port found. About a dozen host functions only built class strings (home#29). A machine couldn't stop the one it kept in a key without spawning another into it (home#30). And the `.d.ts` wanted every key a machine ever assigns in the context it starts with, had no defaults for its type arguments, and had nothing to name a server machine with (home#27), which cost about six `as unknown as` casts.
+
+**Mixed attributes (home#29).** A quoted attribute can have bindings in its text: `class="cell cell--{status}"`, `href="/docs/{page.slug}"`.
+
+- **What goes in the braces:** a key, a path from one, or a literal, as anywhere else in a view. This is naming values in text, not computing: no operators, no calls, and no logic about whether a part is there.
+- **A part shows as text does:** null and undefined show nothing, and anything else is its string, so `true` and `false` show as words. A flag that adds a modifier is a key that holds the modifier or null: `focus => assign(focus, 'cell--focused')`, `blur => assign(focus, null)`, with `class="cell {focus}"`. The attribute is always there, its text exactly as written around the parts: no spaces are trimmed or collapsed.
+- **No `!` in one.** `{!open}` gives true or false, which would show as the word. That's an error that says so: bind the whole attribute instead (`hidden={!open}`).
+- **A literal is folded into the text** when compiled, so `{'{'}` writes a brace. Before this a brace in a quoted attribute was kept as it was, so a value with a brace in it now needs that.
+- **Updated per key, as a whole.** When a key in the attribute is assigned, the attribute is set again from the context, right after the assign (after the run, for a run), as any binding is. Nothing is compared or cached. On the server it is part of `render()`'s string; with hydration the browser keeps what the server rendered and sets it again on the next assign.
+- **Not on booleans or form values:** `checked`, `selected`, `indeterminate`, an `on:` event, or `value` on a `<textarea>` or `<select>` can't be mixed. Each is an error that says what to write. On other elements `value` is set as the property, as a bound one is.
+- **Not decided, on purpose:** a toggle binding (`class:name={key}`, also suggested in home#29). A key holding the modifier or null covers flags for now, and a toggle is a second way to do the same thing.
+
+**`stop(key)` (home#30).** An action that stops the machine kept in a key, like `clear(list)` for a list.
+
+- **It stops the machine and sets the key to `null`,** so nothing holds a stopped machine. A key that holds nothing is fine: it's then only set to null.
+- **The key holds one machine:** some `assign(key, spawn(...))` in the machine spawns into it. A key that `append` fills is an error that points at `remove` and `clear`; so is a key nothing spawns into (the machine didn't make what's in it), `stop(context.key)` (write `stop(key)`, as for `send`), and anything that isn't a key (`self`, `parent`, `event.data`).
+- **The view:** a view can't show a single spawned machine yet, so nothing is taken out. What shows the key through a path (`{link.state}`) is set again, as after an assign.
+- **`stop` is a keyword only before a `(`**, unlike `clear` and the other list operations, as a state called `stop` is common enough (a traffic light's) to keep as a target. An event can still be called `stop`.
+- **Not decided, on purpose:** whether `assign(key, value)` over a key holding a running machine should be an error, as assigning over a list is. It would be the consistent rule, but it waits for the port to show whether it's needed.
+
+**Declarations (home#27).**
+
+- **The context a machine is given is partial.** `TContext` is still the type of the whole context, but the `context` option is `Partial<TContext>` and the machine's inputs: `createClock({ context: {} })` type-checks, and inputs without a default are still required. When the whole context is given, its type is inferred from it; when only part is, each key is `any`, unless `TContext` is given as a type argument.
+- **Every type parameter has a default,** the same as its constraint, on the options and the machine as on the factory, so `CellMachine` can be named bare: `const cells: CellMachine[]`.
+- **A machine with a view also has a server type,** `CellServerMachine`, with `render()` in place of `dom` and `nodes`, in the declarations for every target (for `ssr` the same as `CellMachine`). The `ssr` target's own declarations already had `render()`. The trouble is `@lucy/vite` writing the browser's declarations for a module that's also built for the server, which no single `.d.ts` can type both ways. With the server type, the server code still casts, `as unknown as CellServerMachine`, since neither type fits the other, but it names a type that follows the machine.
+- **Not decided, on purpose:** declarations a module built for both targets can be checked against on both sides, without a cast. That's a question of how `@lucy/vite` and `@lucy/astro` write and resolve declarations, not of the compiler.
+
 ## 2026-12: A transition to one of a state's own children is internal
 
 The website port (home#21) had `go => live.b` handled by `live`, and the compiler left `live` and entered it again on the way, so `live`'s `@entry` ran each time, its timers restarted and its invoke began again. The playground moved its start-up out of `@entry` to get around it. Released in liblucy 0.13.0 (liblucy#107).
