@@ -2,6 +2,22 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: Independent parts are actors, not parallel states; a view shows a machine kept in a key
+
+The website port (home#26) wanted parallel (orthogonal) states: a cell's run lifecycle alongside its editor's focus, the playground's two tab groups alongside its compile flow. Only one of each could be states, so the rest became context flags combined by host functions (six per tab group).
+
+**No parallel states.** What regions give over actors is convenience: one shared context, every region getting each event without forwarding, and testing another region's state. They also bring their own semantics (region order, an event two regions handle, entry and exit across regions, a region's final state), which is the growth Lucy avoids. An independent part is a machine of its own: the parent spawns it into a key, it holds its own states and context, and talks to the parent with `send`.
+
+**A view shows a machine kept in a key.** What stopped that in the port is that a view could show a list of machines but not one machine in a key. Now `{key}`, where some `assign(key, spawn(machine))` spawns into the key, shows that machine's view, as `{key}` does for a list:
+
+- **The machine has a view,** or it's an error, as for a list.
+- **It shows in one place,** in the view or a part; a second is a warning, as for a list.
+- **Assigning another machine to the key** puts its view where the old one was; `stop(key)` takes it out, and a key holding nothing shows nothing.
+- **On the server** the machine's `render()` is written in place, and with hydration the browser takes it over where it is, as for a list's machines.
+- The child's own events (`on:click` in its view) go to the child, so nothing is forwarded through the parent.
+
+**Not decided, on purpose:** a way for the parent to test which state a kept machine is in (for a guard or a class). The child owns its markup, or can send the parent an event when it changes; this waits for a case that needs more.
+
 ## 2026-12: `@entry` runs wherever the machine starts, server included
 
 The website port (home#23) found that the ssr target runs the initial state's `@entry` when it starts the machine to render it, so start-up that needs the browser (localStorage, the address, an editor) throws there. That's by design: a machine starts the same way everywhere, and the server is a fine place for setup. Lucy adds no `@hydrate` entry and no built-in `guard(server)`. Code that must only run in the browser is the host's to guard, with its own guard function (`inBrowser = () => typeof document !== 'undefined'`) or an event the page sends after hydrating.
