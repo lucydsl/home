@@ -2,6 +2,17 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: A factory's first type argument says which side it's on: `createCell<'ssr'>()`
+
+The website port (home#27) left server code with two casts: `createCell({ context } as never).start() as unknown as CellServerMachine`. A `.lucy` module is compiled twice (the browser's machine has `dom` and `nodes`, the server's `render()`, and with hydration the browser's factory requires `hydrate`), but TypeScript checks the import once, against one `.d.ts`, and can't know which side the calling code is on. The call says it, in the types only.
+
+- **Each factory's first type parameter is the side,** `'dom' | 'ssr'` (the compiler's target names), before `TContext` and `TEvent`. The options and the machine type follow it: `createCell<'ssr'>(...)` takes no `hydrate` and returns `CellServerMachine`.
+- **The default is `'dom'`,** so browser code is unchanged.
+- **A string literal, not an imported type,** since a module's declarations stand alone.
+- **Types only:** nothing at run time, in the plugin or the bundler. Nothing checks the side is right; it replaces a cast with one honest word.
+- **A break, accepted before 1.0:** `createCell<MyContext>()` becomes `createCell<'dom', MyContext>()`. With a side given, the context isn't inferred from what's passed (TypeScript infers all type arguments or none), so its keys are typed as declared, as for a partial context.
+- **For now:** chosen as the simplest thing that removes the casts; it can be revisited if a better shape turns up.
+
 ## 2026-12: Astro slots are context keys, shown with `set:html`
 
 The website port (home#28) wanted a small machine around the mobile menu, wrapping the sidebar Astro renders, but `@lucy/astro` ignored slots. Lucy gets no `{slot}` of its own: it would do what `set:html` (home#18) already does, and only one host has slots. It's the integration's job, as components are.
