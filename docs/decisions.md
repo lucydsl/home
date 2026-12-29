@@ -2,6 +2,28 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: A view shows HTML from the host, and host functions get the view's elements, through `set:html` and `ref:`
+
+A view showed only text, so the website port (home#18) had no way to show what the host makes that isn't text (Prism-highlighted code, an SVG diagram) and no way for a host function to reach the view's own elements (focus the editor after a reset, scroll a log to its end, restart an animation). Every interactive part of the site hit it. The workarounds were patching the server's HTML as a string, walking the DOM from `event.target` or `document.querySelector` (wrong with two machines on a page, or no event), and CSS tricks. Both additions only pass things between the view and the host: nothing is computed in Lucy.
+
+**Names with a colon are Lucy's.** `on:` was the only one; `set:` and `ref:` join it, so a plain name is always plain HTML and can't clash with an attribute a custom element has. Other prefixes pass through as HTML, as SVG's `xlink:href` must. `set:` with any name but `html` is an error, kept for later.
+
+**`set:html={key}`** (the name Astro uses) makes the key's value an element's content, unescaped.
+
+- **A key or a path,** as any binding; no literal (that would be markup, so write it in the view) and no `!`. Not in a mixed attribute.
+- **The element is empty** in the view; children are an error. Not on a void element, nor on a `<textarea>` or `<select>`, whose content is their `value`.
+- **The value:** a string is the HTML; in the browser a DOM node is put in as it is (an SVG from a layout function), so host-made nodes need nothing of their own; `null` and `undefined` show nothing. On the server it must be a string, and anything else is an error from `render()`.
+- **Set again as a whole** when the key is assigned, as other bindings are. With hydration the browser keeps what the server rendered until then.
+- **Not escaped, by design:** the host says the HTML is safe. The docs say so plainly.
+
+**`ref:name`** names an element, and every host function the machine calls with `(context, event)` gets the machine's refs as a third argument: `focusEditor(context, event, refs)` with `refs.editor.focus()`.
+
+- **A name, not a binding:** `<textarea ref:editor>`; a value is an error. A name is used once in a machine's view and its parts.
+- **Each machine has its own refs,** so two machines on a page don't mix them up, and a function needs no event to find one. A machine in a list has its own, not its parent's.
+- **A ref in a part is `null`** while the part isn't shown, and every ref is `null` on the server.
+- **The declarations name them,** so `refs.editor` is typed.
+- **Not decided, on purpose:** refs on the machine itself (`machine.refs`) for code outside it, and passing the machine instead of its refs. Refs as an argument is the narrowest that covers the port.
+
 ## 2026-12: Mixed attributes, stop(key), and declarations that fit how machines are made
 
 Three gaps the website port found. About a dozen host functions only built class strings (home#29). A machine couldn't stop the one it kept in a key without spawning another into it (home#30). And the `.d.ts` wanted every key a machine ever assigns in the context it starts with, had no defaults for its type arguments, and had nothing to name a server machine with (home#27), which cost about six `as unknown as` casts.
