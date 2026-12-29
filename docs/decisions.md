@@ -2,6 +2,10 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: `@entry` runs wherever the machine starts, server included
+
+The website port (home#23) found that the ssr target runs the initial state's `@entry` when it starts the machine to render it, so start-up that needs the browser (localStorage, the address, an editor) throws there. That's by design: a machine starts the same way everywhere, and the server is a fine place for setup. Lucy adds no `@hydrate` entry and no built-in `guard(server)`. Code that must only run in the browser is the host's to guard, with its own guard function (`inBrowser = () => typeof document !== 'undefined'`) or an event the page sends after hydrating.
+
 ## 2026-12: A view shows HTML from the host, and host functions get the view's elements, through `set:html` and `ref:`
 
 A view showed only text, so the website port (home#18) had no way to show what the host makes that isn't text (Prism-highlighted code, an SVG diagram) and no way for a host function to reach the view's own elements (focus the editor after a reset, scroll a log to its end, restart an animation). Every interactive part of the site hit it. The workarounds were patching the server's HTML as a string, walking the DOM from `event.target` or `document.querySelector` (wrong with two machines on a page, or no event), and CSS tricks. Both additions only pass things between the view and the host: nothing is computed in Lucy.
