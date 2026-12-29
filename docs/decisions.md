@@ -2,6 +2,15 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: Astro slots are context keys, shown with `set:html`
+
+The website port (home#28) wanted a small machine around the mobile menu, wrapping the sidebar Astro renders, but `@lucy/astro` ignored slots. Lucy gets no `{slot}` of its own: it would do what `set:html` (home#18) already does, and only one host has slots. It's the integration's job, as components are.
+
+- **`@lucy/astro` passes each slot in as a context key:** the default slot as `children` (Astro's own name for it), a named slot as the key of its name (`slot="footer"` is `footer`). A prop with a slot's name is an error that says so, so neither wins quietly.
+- **The view places it with `set:html`:** `<nav set:html={children}></nav>`. On the server the slot's HTML is written there; with hydration the browser keeps those nodes, islands inside them included; without hydration the plugin passes the same HTML in the browser and `set:html` puts it back.
+- **A machine that doesn't use the key** ignores the slot, as before.
+- **Not covered:** machines in Markdown. The site's Markdown step runs outside Vite and can't import a `.lucy` file; that stays with the site.
+
 ## 2026-12: `send` to a list sends to every machine in it
 
 The website port (home#28) has a notebook whose "Run all" sends `run` to every cell, done with a loop in JavaScript. `send(key, event)` took a key holding one machine; now the key can hold a list (filled by `append`), and the event goes to every machine in it: `runAll => send(cells, run)`.
