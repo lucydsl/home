@@ -2,6 +2,17 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: `send` to a list sends to every machine in it
+
+The website port (home#28) has a notebook whose "Run all" sends `run` to every cell, done with a loop in JavaScript. `send(key, event)` took a key holding one machine; now the key can hold a list (filled by `append`), and the event goes to every machine in it: `runAll => send(cells, run)`.
+
+- **The same syntax.** The compiler knows whether a key holds one machine or a list, so there's no new keyword.
+- **In list order, over a copy** of the list taken when the `send` runs, so a machine removed, or one appended, while it goes out is neither skipped nor sent twice.
+- **The data is as for one machine:** the data of the event being handled, or a third argument (`send(cells, run, self)`).
+- **A reply comes in order.** A machine that sends to its `parent` while this goes out is queued, as the parent handles one event at a time.
+- **An empty list** sends nothing.
+- **Not decided, on purpose:** sending to some of a list (that's a filter, which is computing), and machines the page hydrated that aren't in a list (adopting them, also from home#28).
+
 ## 2026-12: Independent parts are actors, not parallel states; a view shows a machine kept in a key
 
 The website port (home#26) wanted parallel (orthogonal) states: a cell's run lifecycle alongside its editor's focus, the playground's two tab groups alongside its compile flow. Only one of each could be states, so the rest became context flags combined by host functions (six per tab group).
