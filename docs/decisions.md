@@ -2,6 +2,23 @@
 
 Choices that shape more than one repo, newest first. Add an entry when one is made; don't rewrite old ones, add a new entry that supersedes them.
 
+## 2026-12: `is(state)` tests a state, the machine's own or a kept machine's; `aria-` and `data-` attributes write booleans as words
+
+The updated website port found the case the actors entry left open. The playground's tab bars are machines kept in keys and the panels are the parent's, so each tab state assigned every tab's class and `aria-selected` as literals (4 states × 8 assigns for the output tabs), sent the parent a `showX` event, and the parent kept six `hideX` flags. That event comes after the current one, so going to a problem's line had to show the panel itself before placing the caret. No binding could ask which state a machine is in; `{link.state}` shows it as text but can't test it.
+
+**`is(state)`** is true while the machine is in that state, `is(key, state)` while the machine kept in `key` is. It goes where a guard's test or a binding goes: `guard(is(outputTabs, run))`, `aria-selected={is(js)}`, `hidden={!is(sourceTabs, lucy)}`.
+
+- **It names a state; it computes nothing.** `!` is allowed, as on a key; nothing else. A nested state is its dotted path (`is(live.compiling)`), and `is` of a parent state is true in any of its children.
+- **Bindings follow it.** A binding with `is` is set again when the state changes, a kept machine's too, so the parent's view is current by the time its next event runs.
+- **Only a machine kept in a key** (`assign(key, spawn(x))`), not a list, which has no one state. A key holding nothing makes it false. The state must exist: for a same-file machine an unknown name is a compile error.
+- **On the server** it reads the machines as they render, so the HTML matches.
+- **Not a mixed attribute's modifier:** in quoted text a boolean is a word, so `class="tab {is(js)}"` is an error that says so. Style the state the attribute already says (`[aria-selected=true]`) or keep a flag; a `class:name={...}` toggle is not added.
+- XState calls these `matches` and `stateIn`; Lucy's one name covers both, and reaching into a kept machine is Lucy's own.
+
+**`aria-*` and `data-*` attributes write `true` and `false` as words,** as React does, since they're strings (`aria-selected="false"` means something; a missing one may not). Other attributes keep the HTML rule: `true` is present and empty, `false` removes it. A small break: `data-open={true}` was `data-open=""`.
+
+**Not added:** tags on states, and testing a machine in a list.
+
 ## 2026-12: A factory's first type argument says which side it's on: `createCell<'ssr'>()`
 
 The website port (home#27) left server code with two casts: `createCell({ context } as never).start() as unknown as CellServerMachine`. A `.lucy` module is compiled twice (the browser's machine has `dom` and `nodes`, the server's `render()`, and with hydration the browser's factory requires `hydrate`), but TypeScript checks the import once, against one `.d.ts`, and can't know which side the calling code is on. The call says it, in the types only.
